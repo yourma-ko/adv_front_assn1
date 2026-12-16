@@ -1,0 +1,42 @@
+<div class="heading">
+  <div><h1>Method catalog</h1><p>Choose a score from 1 (poor) to 5 (excellent).</p></div>
+  <button class="secondary" [disabled]="!!store.savingId()" (click)="store.reload()">Refresh</button>
+</div>
+@if (store.state().status === 'success') {
+  <div class="filters">
+    <input type="search" aria-label="Search methods" placeholder="Search by name, tag or noise type"
+      [ngModel]="filter.query()" (ngModelChange)="filter.query.set($event)" />
+    <select aria-label="Category" [ngModel]="filter.category()" (ngModelChange)="filter.category.set($event)">
+      <option value="">All categories</option>
+      @for (group of store.stats().categories; track group.name) {
+        <option [value]="group.name">{{ group.name | titlecase }}</option>
+      }
+    </select>
+    <select aria-label="Dimensions" [ngModel]="filter.dimension()" (ngModelChange)="filter.dimension.set($event)">
+      <option [ngValue]="0">All dimensions</option><option [ngValue]="2">2D</option><option [ngValue]="3">3D</option>
+    </select>
+    <button class="link" (click)="filter.reset()">Reset</button>
+  </div>
+  <div class="list panel">
+    <div class="list-header"><span>{{ filter.results().length }} matching {{ filter.results().length === 1 ? 'method' : 'methods' }}</span><span>Your rating</span></div>
+    @for (method of filter.results(); track method.id) {
+      <article class="method">
+        <div><h2>{{ method.name }}</h2>
+          <div class="tags">
+            <span>{{ method.category | titlecase }}</span>
+            @for (d of method.supportedDimensions; track d) { <span>{{ d }}D</span> }
+            @for (noise of method.supportedNoiseTypes; track noise) { <span>{{ noise | titlecase }} noise</span> }
+          </div>
+          <p>{{ method.description }}</p>
+        </div>
+        <div>
+          <lab-rating [name]="method.name" [value]="store.stats().byId.get(method.id)"
+            [disabled]="!!store.savingId()" (rated)="store.rate(method, $event)" />
+          @if (store.savingId() === method.id) { <small role="status">Saving…</small> }
+        </div>
+      </article>
+    } @empty { <div class="empty">No matching methods. Try a different filter.</div> }
+  </div>
+} @else {
+  <lab-request-status [state]="store.state()" loading="Loading methods and ratings…" (retry)="store.reload()" />
+}

@@ -1,0 +1,14 @@
+**/node_modules/
+**/dist/
+**/.angular/
+**/out-tsc/
+**/bin/
+**/obj/
+**/.local/
+**/.vs/
+**/.idea/
+**/*.user
+**/*.suo
+*.log
+.env
+.DS_Store

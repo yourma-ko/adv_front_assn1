@@ -1,0 +1,37 @@
+<div class="heading">
+  <div><h1>Recommendations</h1><p>Predicted scores for methods you have not reviewed</p></div>
+  <button class="secondary" (click)="ranking.reload()">Refresh</button>
+</div>
+@if (ranking.state(); as result) {
+  @if (result.status === 'success') {
+    <div class="panel list">
+      <div class="list-header">
+        <span>{{ result.data.items.length }} of {{ result.data.availableMethods }} candidates</span>
+        <span>Predicted rating</span>
+      </div>
+      @for (item of result.data.items; track item.methodId; let i = $index) {
+        <article class="suggestion">
+          <span class="rank">{{ i + 1 }}</span>
+          <div>
+            <a class="method-link" routerLink="/methods" [queryParams]="{q: item.name}">{{ item.name }}</a>
+            <span class="category">{{ item.category | titlecase }}</span>
+            <p>{{ item.reason }}</p>
+            @if (item.basedOn.length) {
+              <details><summary>How was this scored?</summary>
+                @for (ref of item.basedOn; track ref.name) {
+                  <div class="evidence"><span>{{ ref.name }} ({{ ref.yourRating }}/5)</span>
+                    <span>{{ ref.influence | percent:'1.0-1' }} weight</span>
+                  </div>
+                }
+              </details>
+            }
+          </div>
+          <span class="score">{{ item.score | number:'1.2-2' }} / 5</span>
+        </article>
+      } @empty { <div class="empty">You have reviewed all available methods.</div> }
+    </div>
+    <p class="footnote">{{ result.data.algorithm }} based on {{ result.data.trainingRatings }} ratings.</p>
+  } @else {
+    <lab-request-status [state]="result" loading="Loading recommendations…" (retry)="ranking.reload()" />
+  }
+}
